@@ -1,0 +1,20 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "kalvin/gpt-4.1",
+  "provider": {
+    "kalvin": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "Kalvin",
+      "options": {
+        "baseURL": "http://host.docker.internal:8787/gateway/v1",
+        "apiKey": "ki_B9zmAkD4f7E5BmzzLgHyUFGbK-fNtUSRTL2n7SfdlQs"
+      },
+      "models": {
+        "gpt-4.1": {
+          "name": "gpt-4.1",
+          "modelID": "gpt-4.1"
+        }
+      }
+    }
+  }
+}
