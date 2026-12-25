@@ -142,8 +142,14 @@ async function fetchData(dataType: DataType, options: FetchOptions): Promise<Twe
           return items;
         }
 
-        if (toDate && tweetDate > toDate) {
-          continue;
+        // Make --to inclusive: allow tweets on the "to" date
+        if (toDate) {
+          // Set toDate to the end of the day (23:59:59.999)
+          const toDateEnd = new Date(toDate);
+          toDateEnd.setHours(23, 59, 59, 999);
+          if (tweetDate > toDateEnd) {
+            continue;
+          }
         }
 
         items.push(tweet);
