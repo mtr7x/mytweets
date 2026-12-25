@@ -291,6 +291,13 @@ function parseDate(dateStr: string): Date | undefined {
     return undefined;
   }
 
+  // If this is used for the --to filter, make it inclusive of the whole day
+  // by setting the time to the end of the day (23:59:59.999)
+  // We detect this by checking if the original string matches YYYY-MM-DD exactly
+  if (dateStr.length === 10) {
+    date.setUTCHours(23, 59, 59, 999);
+  }
+
   return date;
 }
 
