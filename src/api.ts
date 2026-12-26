@@ -125,6 +125,13 @@ async function fetchData(dataType: DataType, options: FetchOptions): Promise<Twe
   if (toDate) console.log(`To: ${toDate.toISOString().split('T')[0]}`);
   console.log('');
 
+  // If toDate is set, make it inclusive by setting to the end of the day (UTC)
+  let inclusiveToDate: Date | undefined = undefined;
+  if (toDate) {
+    inclusiveToDate = new Date(toDate);
+    inclusiveToDate.setUTCHours(23, 59, 59, 999);
+  }
+
   while (items.length < count) {
     try {
       const result = await fetchBatch(dataType, activeCookies, userId, cursor);
@@ -142,7 +149,7 @@ async function fetchData(dataType: DataType, options: FetchOptions): Promise<Twe
           return items;
         }
 
-        if (toDate && tweetDate > toDate) {
+        if (inclusiveToDate && tweetDate > inclusiveToDate) {
           continue;
         }
 
