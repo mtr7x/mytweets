@@ -120,6 +120,8 @@ async function runExport(
 
   if (options.to) {
     toDate = parseDate(options.to);
+    // Make --to inclusive: add 1 day at midnight
+    if (toDate) toDate.setDate(toDate.getDate() + 1);
     if (!toDate) {
       console.error('Error: Invalid to date. Use YYYY-MM-DD format.');
       process.exit(1);
