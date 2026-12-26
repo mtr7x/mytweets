@@ -119,7 +119,7 @@ async function runExport(
   }
 
   if (options.to) {
-    toDate = parseDate(options.to);
+    toDate = parseDate(options.to, true);
     if (!toDate) {
       console.error('Error: Invalid to date. Use YYYY-MM-DD format.');
       process.exit(1);
@@ -212,7 +212,7 @@ async function runExportAll(opts: any): Promise<void> {
   }
 
   if (options.to) {
-    toDate = parseDate(options.to);
+    toDate = parseDate(options.to, true);
     if (!toDate) {
       console.error('Error: Invalid to date. Use YYYY-MM-DD format.');
       process.exit(1);
@@ -280,7 +280,7 @@ async function runExportAll(opts: any): Promise<void> {
   }
 }
 
-function parseDate(dateStr: string): Date | undefined {
+function parseDate(dateStr: string, endOfDay = false): Date | undefined {
   const match = dateStr.match(/^(\d{4})-(\d{2})-(\d{2})$/);
   if (!match) {
     return undefined;
@@ -290,6 +290,8 @@ function parseDate(dateStr: string): Date | undefined {
   if (isNaN(date.getTime())) {
     return undefined;
   }
+
+  if (endOfDay) date.setUTCHours(23, 59, 59, 999);
 
   return date;
 }
