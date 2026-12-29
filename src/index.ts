@@ -7,6 +7,7 @@ import { getAuthCookies } from './auth';
 import { fetchTweets, fetchReplies, fetchBookmarks } from './api';
 import { exportToCSV } from './export';
 import { CLIOptions, TweetData } from './types';
+import { parseCount } from './count';
 
 const program = new Command();
 
@@ -85,8 +86,16 @@ async function runExport(
   type: 'tweets' | 'replies' | 'bookmarks',
   opts: any
 ): Promise<void> {
+  let count: number;
+  try {
+    count = parseCount(opts.count);
+  } catch (error) {
+    console.error(`Error: ${error instanceof Error ? error.message : error}`);
+    process.exit(1);
+  }
+
   const options: CLIOptions = {
-    count: parseInt(opts.count, 10),
+    count,
     username: opts.username,
     from: opts.from,
     to: opts.to,
@@ -95,12 +104,6 @@ async function runExport(
   };
 
   console.log(`\nMyTweets - Twitter ${type.charAt(0).toUpperCase() + type.slice(1)} Exporter\n`);
-
-  // Validate options
-  if (isNaN(options.count) || options.count < 1) {
-    console.error('Error: Count must be a positive number');
-    process.exit(1);
-  }
 
   if (type !== 'bookmarks' && !options.username) {
     console.error('Error: Username is required. Use -u or --username flag.');
@@ -178,8 +181,16 @@ async function runExport(
 }
 
 async function runExportAll(opts: any): Promise<void> {
+  let count: number;
+  try {
+    count = parseCount(opts.count);
+  } catch (error) {
+    console.error(`Error: ${error instanceof Error ? error.message : error}`);
+    process.exit(1);
+  }
+
   const options: CLIOptions = {
-    count: parseInt(opts.count, 10),
+    count,
     username: opts.username,
     from: opts.from,
     to: opts.to,
@@ -188,12 +199,6 @@ async function runExportAll(opts: any): Promise<void> {
   };
 
   console.log('\nMyTweets - Full Export\n');
-
-  // Validate options
-  if (isNaN(options.count) || options.count < 1) {
-    console.error('Error: Count must be a positive number');
-    process.exit(1);
-  }
 
   if (!options.username) {
     console.error('Error: Username is required. Use -u or --username flag.');
