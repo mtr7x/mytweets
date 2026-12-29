@@ -81,12 +81,21 @@ program
     await updateQueryIds();
   });
 
+function parseCount(value: string): number {
+  const count = Number(value);
+  if (!/^\d+$/.test(value) || !Number.isSafeInteger(count) || count < 1) {
+    console.error('Error: Count must be a positive whole number');
+    process.exit(1);
+  }
+  return count;
+}
+
 async function runExport(
   type: 'tweets' | 'replies' | 'bookmarks',
   opts: any
 ): Promise<void> {
   const options: CLIOptions = {
-    count: parseInt(opts.count, 10),
+    count: parseCount(opts.count),
     username: opts.username,
     from: opts.from,
     to: opts.to,
@@ -95,12 +104,6 @@ async function runExport(
   };
 
   console.log(`\nMyTweets - Twitter ${type.charAt(0).toUpperCase() + type.slice(1)} Exporter\n`);
-
-  // Validate options
-  if (isNaN(options.count) || options.count < 1) {
-    console.error('Error: Count must be a positive number');
-    process.exit(1);
-  }
 
   if (type !== 'bookmarks' && !options.username) {
     console.error('Error: Username is required. Use -u or --username flag.');
@@ -179,7 +182,7 @@ async function runExport(
 
 async function runExportAll(opts: any): Promise<void> {
   const options: CLIOptions = {
-    count: parseInt(opts.count, 10),
+    count: parseCount(opts.count),
     username: opts.username,
     from: opts.from,
     to: opts.to,
@@ -188,12 +191,6 @@ async function runExportAll(opts: any): Promise<void> {
   };
 
   console.log('\nMyTweets - Full Export\n');
-
-  // Validate options
-  if (isNaN(options.count) || options.count < 1) {
-    console.error('Error: Count must be a positive number');
-    process.exit(1);
-  }
 
   if (!options.username) {
     console.error('Error: Username is required. Use -u or --username flag.');
