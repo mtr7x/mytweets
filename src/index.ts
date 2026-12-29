@@ -287,7 +287,7 @@ function parseDate(dateStr: string): Date | undefined {
   }
 
   const date = new Date(dateStr);
-  if (isNaN(date.getTime())) {
+  if (isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== dateStr) {
     return undefined;
   }
 
