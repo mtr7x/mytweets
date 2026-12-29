@@ -1,12 +1,20 @@
 #!/usr/bin/env node
 
-import { Command } from 'commander';
+import { Command, InvalidArgumentError } from 'commander';
 import * as fs from 'fs';
 import * as path from 'path';
 import { getAuthCookies } from './auth';
 import { fetchTweets, fetchReplies, fetchBookmarks } from './api';
 import { exportToCSV } from './export';
 import { CLIOptions, TweetData } from './types';
+
+function parseCount(value: string): number {
+  const count = Number(value);
+  if (!/^\d+$/.test(value) || !Number.isSafeInteger(count) || count < 1) {
+    throw new InvalidArgumentError('Count must be a positive whole number');
+  }
+  return count;
+}
 
 const program = new Command();
 
@@ -19,7 +27,7 @@ program
 program
   .command('tweets')
   .description('Export your tweets')
-  .option('-c, --count <number>', 'Number of tweets to export', '100')
+  .option('-c, --count <number>', 'Number of tweets to export', parseCount, 100)
   .option('-u, --username <username>', 'Your Twitter username (required)')
   .option('--from <date>', 'Start date filter (YYYY-MM-DD)')
   .option('--to <date>', 'End date filter (YYYY-MM-DD)')
@@ -33,7 +41,7 @@ program
 program
   .command('replies')
   .description('Export your tweets and replies')
-  .option('-c, --count <number>', 'Number of items to export', '100')
+  .option('-c, --count <number>', 'Number of items to export', parseCount, 100)
   .option('-u, --username <username>', 'Your Twitter username (required)')
   .option('--from <date>', 'Start date filter (YYYY-MM-DD)')
   .option('--to <date>', 'End date filter (YYYY-MM-DD)')
@@ -47,7 +55,7 @@ program
 program
   .command('bookmarks')
   .description('Export your bookmarks')
-  .option('-c, --count <number>', 'Number of bookmarks to export', '100')
+  .option('-c, --count <number>', 'Number of bookmarks to export', parseCount, 100)
   .option('-u, --username <username>', 'Your Twitter username (optional, for reference)')
   .option('--from <date>', 'Start date filter (YYYY-MM-DD)')
   .option('--to <date>', 'End date filter (YYYY-MM-DD)')
@@ -63,7 +71,7 @@ program
 program
   .command('all')
   .description('Export tweets, replies, and bookmarks')
-  .option('-c, --count <number>', 'Number of each type to export', '100')
+  .option('-c, --count <number>', 'Number of each type to export', parseCount, 100)
   .option('-u, --username <username>', 'Your Twitter username (required)')
   .option('--from <date>', 'Start date filter (YYYY-MM-DD)')
   .option('--to <date>', 'End date filter (YYYY-MM-DD)')
@@ -86,7 +94,7 @@ async function runExport(
   opts: any
 ): Promise<void> {
   const options: CLIOptions = {
-    count: parseInt(opts.count, 10),
+    count: opts.count,
     username: opts.username,
     from: opts.from,
     to: opts.to,
@@ -95,12 +103,6 @@ async function runExport(
   };
 
   console.log(`\nMyTweets - Twitter ${type.charAt(0).toUpperCase() + type.slice(1)} Exporter\n`);
-
-  // Validate options
-  if (isNaN(options.count) || options.count < 1) {
-    console.error('Error: Count must be a positive number');
-    process.exit(1);
-  }
 
   if (type !== 'bookmarks' && !options.username) {
     console.error('Error: Username is required. Use -u or --username flag.');
@@ -179,7 +181,7 @@ async function runExport(
 
 async function runExportAll(opts: any): Promise<void> {
   const options: CLIOptions = {
-    count: parseInt(opts.count, 10),
+    count: opts.count,
     username: opts.username,
     from: opts.from,
     to: opts.to,
@@ -188,12 +190,6 @@ async function runExportAll(opts: any): Promise<void> {
   };
 
   console.log('\nMyTweets - Full Export\n');
-
-  // Validate options
-  if (isNaN(options.count) || options.count < 1) {
-    console.error('Error: Count must be a positive number');
-    process.exit(1);
-  }
 
   if (!options.username) {
     console.error('Error: Username is required. Use -u or --username flag.');
