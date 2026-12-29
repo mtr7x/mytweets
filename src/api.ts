@@ -97,6 +97,7 @@ export async function fetchBookmarks(options: FetchOptions): Promise<TweetData[]
 
 async function fetchData(dataType: DataType, options: FetchOptions): Promise<TweetData[]> {
   const { cookies, count, username, fromDate, toDate } = options;
+  const endOfDay = toDate && new Date(toDate).setUTCHours(23, 59, 59, 999);
   const items: TweetData[] = [];
   let cursor: string | undefined;
   let consecutiveErrors = 0;
@@ -142,7 +143,7 @@ async function fetchData(dataType: DataType, options: FetchOptions): Promise<Twe
           return items;
         }
 
-        if (toDate && tweetDate > toDate) {
+        if (endOfDay !== undefined && tweetDate.getTime() > endOfDay) {
           continue;
         }
 
