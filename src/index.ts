@@ -7,6 +7,7 @@ import { getAuthCookies } from './auth';
 import { fetchTweets, fetchReplies, fetchBookmarks } from './api';
 import { exportToCSV } from './export';
 import { CLIOptions, TweetData } from './types';
+import { parseCount } from './count';
 
 const program = new Command();
 
@@ -86,7 +87,7 @@ async function runExport(
   opts: any
 ): Promise<void> {
   const options: CLIOptions = {
-    count: parseInt(opts.count, 10),
+    count: parseCount(opts.count),
     username: opts.username,
     from: opts.from,
     to: opts.to,
@@ -98,7 +99,7 @@ async function runExport(
 
   // Validate options
   if (isNaN(options.count) || options.count < 1) {
-    console.error('Error: Count must be a positive number');
+    console.error('Error: Count must be a positive whole number');
     process.exit(1);
   }
 
@@ -179,7 +180,7 @@ async function runExport(
 
 async function runExportAll(opts: any): Promise<void> {
   const options: CLIOptions = {
-    count: parseInt(opts.count, 10),
+    count: parseCount(opts.count),
     username: opts.username,
     from: opts.from,
     to: opts.to,
@@ -191,7 +192,7 @@ async function runExportAll(opts: any): Promise<void> {
 
   // Validate options
   if (isNaN(options.count) || options.count < 1) {
-    console.error('Error: Count must be a positive number');
+    console.error('Error: Count must be a positive whole number');
     process.exit(1);
   }
 
